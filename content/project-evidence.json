@@ -5,8 +5,8 @@
     "azure-platform": {
       "title": "Azure Platform IaC",
       "repository": "https://github.com/leonwwest/azure-platform-iac-lab",
-      "verifiedRef": "fed45ee",
-      "ciRun": "https://github.com/leonwwest/azure-platform-iac-lab/actions/runs/32418522104",
+      "verifiedRef": "5ebfb48c777cb591d183753ccb319fbb340064c6",
+      "ciRun": "https://github.com/leonwwest/azure-platform-iac-lab/actions/runs/36252462558",
       "release": "v1.1.0",
       "testSuites": {
         "Terraform Policy": 5,
@@ -43,8 +43,8 @@
     "incident-automation": {
       "title": "Incident Automation Lab",
       "repository": "https://github.com/leonwwest/slow-ai-app-incident-lab",
-      "verifiedRef": "50f1a8d",
-      "ciRun": "https://github.com/leonwwest/slow-ai-app-incident-lab/actions/runs/32418765939",
+      "verifiedRef": "dace6109912808f11b9c4aed189ccd3fd57841a6",
+      "ciRun": "https://github.com/leonwwest/slow-ai-app-incident-lab/actions/runs/36252470478",
       "release": "v1.1.0",
       "testSuites": {
         "Pytest": 4,
@@ -61,8 +61,8 @@
     "m365-automation": {
       "title": "Azure & Microsoft 365 Tenant Guard",
       "repository": "https://github.com/leonwwest/azure-m365-automation-lab",
-      "verifiedRef": "e7f0b28",
-      "ciRun": "https://github.com/leonwwest/azure-m365-automation-lab/actions/runs/32418197030",
+      "verifiedRef": "ff2ffda300bf7371dfb20dc0a5953bce91d3e4c8",
+      "ciRun": "https://github.com/leonwwest/azure-m365-automation-lab/actions/runs/36252164664",
       "release": "v1.2.0",
       "testSuites": {
         "Python": 9,
@@ -79,8 +79,8 @@
     "data-quality": {
       "title": "Operations Data Quality",
       "repository": "https://github.com/leonwwest/operations-kpi-automation-demo",
-      "verifiedRef": "e2697b6",
-      "ciRun": "https://github.com/leonwwest/operations-kpi-automation-demo/actions/runs/32752602202",
+      "verifiedRef": "fc73c87c68bc431abb734a5f846d768d4a248188",
+      "ciRun": "https://github.com/leonwwest/operations-kpi-automation-demo/actions/runs/36252211453",
       "release": "v1.1.0",
       "testSuites": {
         "Pytest": 27
