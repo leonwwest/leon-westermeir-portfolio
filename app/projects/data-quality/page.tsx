@@ -47,7 +47,7 @@ export default function DataQualityPage() {
             </div>
           </div>
           <figure className="detail-evidence">
-            <Image src="/projects/data-quality.png" alt="Dashboard und Quality Gate der Operations Data Quality Pipeline" width={1280} height={640} priority />
+            <Image src="/projects/data-quality.webp" unoptimized alt="Dashboard und Quality Gate der Operations Data Quality Pipeline" width={1280} height={640} priority />
             <figcaption>Realer Demo-Stand: Gate bestanden · Score 100/100 · Contract v2.0.0</figcaption>
           </figure>
         </section>
