@@ -52,10 +52,9 @@ export default function ArbeitsweisePage() {
           </div>
           <div className="proof-grid">
             <div className="proof-statement">
-              <p>Die öffentlichen Labs belegen reproduzierbare Engineering-Abläufe. Leon Work OS ergänzt sanitisierte Eigenbetriebsdaten. Claims bleiben so präzise wie die zugänglichen Belege.</p>
+              <p>Hier zeige ich eigene Projekte und Tests mit Beispieldaten. Kundenunterlagen und interne Projekte meines Arbeitgebers bleiben vertraulich.</p>
             </div>
             <dl className="proof-facts">
-              <div><dt>Berufliche Basis</dt><dd>System Engineering, Betrieb und Automation</dd></div>
               <div><dt>Nachweisprinzip</dt><dd>Code, CI, reale Läufe und Runbooks</dd></div>
               <div><dt>Veränderungen</dt><dd>Read-only zuerst, Freigabe vor externer Wirkung</dd></div>
               <div><dt>Arbeitsort</dt><dd>Raum Augsburg / München, remote in Deutschland</dd></div>

@@ -141,10 +141,17 @@ STYLES = {
 
 
 class HybridCanvas(canvas.Canvas):
-    def __init__(self, *args, footer_text: str, **kwargs):
+    def __init__(
+        self,
+        *args,
+        footer_text: str,
+        header_text: str = "DEVOPS & CLOUD PLATFORM",
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
         self.footer_text = footer_text
+        self.header_text = header_text
         self._draw_background()
 
     def showPage(self):
@@ -172,7 +179,7 @@ class HybridCanvas(canvas.Canvas):
         self.drawString(LEFT + 4 * mm, PAGE_H - 6.4 * mm, "LW / CV")
         self.setFillColor(WHITE)
         self.setFont(FONT, 7.1)
-        self.drawRightString(PAGE_W - RIGHT, PAGE_H - 6.4 * mm, "DEVOPS & CLOUD PLATFORM")
+        self.drawRightString(PAGE_W - RIGHT, PAGE_H - 6.4 * mm, self.header_text)
 
         footer_y = 9.8 * mm
         self.setStrokeColor(INK)

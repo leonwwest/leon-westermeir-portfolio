@@ -149,35 +149,28 @@ const projects: Project[] = [
 
 const roleRoutes = [
   {
-    title: "Cloud & Platform",
-    copy: "Azure IaC, GitOps, Delivery und Recovery",
-    projectId: "azure-platform",
+    title: "Excel & Reporting",
+    copy: "CSV-Exporte prüfen, fehlerhafte Zeilen erklären und Kennzahlen für Power BI bereitstellen.",
+    href: "/projects/data-quality",
   },
   {
-    title: "Microsoft & Automation",
-    copy: "M365 Governance, PowerShell und sichere Freigaben",
+    title: "Microsoft 365",
+    copy: "Konten und Berechtigungen prüfen und auffällige Einstellungen in einem Bericht bündeln.",
     projectId: "m365-automation",
   },
   {
-    title: "Data & Business Applications",
-    copy: "Data Quality, API, Power BI und Integration",
-    href: "/projects/data-quality",
+    title: "Cloud & Platform",
+    copy: "Azure-Änderungen vorab testen und die Ergebnisse für die Freigabe dokumentieren.",
+    projectId: "azure-platform",
   },
 ];
 
-const directionContract = `<!--
-THESIS: Ein technisches Portfolio als helles Inbetriebnahmeprotokoll, ruhig, präzise und überprüfbar.
-OWN-WORLD: Systeme sind Aufträge; Projekte sind Prüflose; Tests, Status und Runbooks sind die sichtbaren Belege.
-STORY: Erst Cloud- und Platform-Positionierung mit realem Azure-IaC-Lauf, dann rollenbezogene Einstiege, fünf inspizierbare Systeme, Arbeitsweise, Grenzen und Kontakt.
-FIRST VIEWPORT: Klare Zielrolle, recruiter-lesbares Ergebnis und ein realer Azure-IaC-Run-Capture.
-FORM: Scharfe Werkstattkanten, viel warme Arbeitsfläche, tiefes Graphit und Säuregrün ausschließlich als präzises Signal.
--->`;
-
-function EvidenceVideo({ src, poster, label, priority = false }: { src: string; poster: string; label: string; priority?: boolean }) {
+function EvidenceVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playbackIntentRef = useRef<"auto" | "paused" | "playing">("auto");
-  const inViewRef = useRef(true);
-  const [playing, setPlaying] = useState(true);
+  const inViewRef = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [playbackError, setPlaybackError] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -199,14 +192,17 @@ function EvidenceVideo({ src, poster, label, priority = false }: { src: string; 
 
       try {
         await video.play();
-      } catch {
+        setPlaybackError(false);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
         setPlaying(false);
+        setPlaybackError(true);
       }
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inViewRef.current = entry.isIntersecting;
+        inViewRef.current = entry.isIntersecting && entry.intersectionRatio >= 0.15;
         void syncPlayback();
       },
       { threshold: 0.15 },
@@ -231,8 +227,10 @@ function EvidenceVideo({ src, poster, label, priority = false }: { src: string; 
       playbackIntentRef.current = "playing";
       try {
         await video.play();
-      } catch {
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
         setPlaying(false);
+        setPlaybackError(true);
       }
     } else {
       playbackIntentRef.current = "paused";
@@ -248,14 +246,26 @@ function EvidenceVideo({ src, poster, label, priority = false }: { src: string; 
         src={src}
         poster={playing ? undefined : poster}
         aria-label={label}
-        autoPlay
         muted
         loop
         playsInline
-        preload={priority ? "auto" : "metadata"}
-        onPlay={() => setPlaying(true)}
+        preload="metadata"
+        onPlay={() => {
+          setPlaybackError(false);
+          setPlaying(true);
+        }}
         onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setPlaybackError(true);
+        }}
       />
+      {playbackError ? (
+        <div className="video-fallback" role="status">
+          <Image src={poster} alt="" width={1280} height={720} unoptimized />
+          <p>Die Aufnahme kann gerade nicht abgespielt werden. Sie können die Originaldatei separat öffnen.</p>
+        </div>
+      ) : null}
       <div className="media-actions">
         <button type="button" onClick={togglePlayback} aria-pressed={playing}>
           {playing ? "Demo pausieren" : "Demo abspielen"}
@@ -273,18 +283,20 @@ export default function Home() {
   const active = projects.find((project) => project.id === activeId) ?? projects[0];
 
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromHash = (event?: Event) => {
       const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const requested = params.get("project");
-      if (requested && projects.some((project) => project.id === requested)) {
-        setActiveId(requested);
-      } else if (params.has("project")) {
-        setActiveId(projects[0].id);
-      }
+      const selected = projects.find((project) => project.id === requested) ?? projects[0];
+      setActiveId(selected.id);
+      if (event) setAnnouncement(`${selected.title} ausgewählt.`);
     };
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    window.addEventListener("popstate", syncFromHash);
+    return () => {
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("popstate", syncFromHash);
+    };
   }, []);
 
   const selectProject = (projectId: string, scrollTarget: "inspection" | "section" = "inspection") => {
@@ -292,7 +304,10 @@ export default function Home() {
     if (!project) return;
     setActiveId(projectId);
     setAnnouncement(`${project.title} ausgewählt.`);
-    window.history.replaceState(null, "", `#project=${projectId}`);
+    const nextHash = `#project=${projectId}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, "", nextHash);
+    }
     window.requestAnimationFrame(() => {
       const compactLayout = window.matchMedia("(max-width: 1040px)").matches;
       const target = compactLayout || scrollTarget === "inspection" ? inspectionRef.current : document.getElementById("projekte");
@@ -304,7 +319,6 @@ export default function Home() {
 
   return (
     <>
-      <div dangerouslySetInnerHTML={{ __html: directionContract }} />
       <a className="skip-link" href="#main">Zum Inhalt springen</a>
 
       <SiteHeader />
@@ -312,37 +326,31 @@ export default function Home() {
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow">DevOps / Platform Engineering</p>
-            <h1 id="hero-title">Cloud aus Code.<br />Sicher im Betrieb.</h1>
+            <p className="eyebrow">IT Consulting / Augsburg · Remote</p>
+            <h1 id="hero-title">Vom Export<br />zum Bericht.</h1>
             <p className="hero-intro">
-              Ich plane Azure-Plattformen als Infrastructure as Code, liefere Kubernetes-Änderungen über Git aus und belege den Betrieb mit CI, Telemetrie und Recovery-Runbooks.
+              Ich automatisiere wiederkehrende Arbeit mit Excel, Python und Microsoft 365. Ihr Team bekommt einen fertigen Bericht und sieht, welche Daten es noch prüfen muss.
             </p>
             <div className="hero-actions">
-              <a className="primary-action" href="#einstieg">Passendes Projekt finden</a>
-              <a className="text-action" href="/Leon_Westermeir_Lebenslauf.pdf" target="_blank" rel="noreferrer">Lebenslauf</a>
+              <a className="primary-action" href="#kontakt">Projekt anfragen</a>
+              <a className="text-action" href="#einstieg">Leistungen</a>
               <a className="text-action" href="https://github.com/leonwwest" target="_blank" rel="noreferrer">GitHub</a>
             </div>
           </div>
-
           <figure className="hero-evidence">
-            <div className="hero-evidence-frame">
-              <EvidenceVideo
-                src="/projects/azure-platform-demo.mp4"
-                poster="/projects/azure-platform.png"
-                label="Realer Verifikationslauf des Azure Platform Infrastructure-as-Code Labs"
-                priority
-              />
-            </div>
+            <a className="hero-evidence-frame" style={{ display: "block", aspectRatio: "2 / 1" }} href="/projects/data-quality">
+              <Image src="/projects/data-quality.webp" unoptimized width={1280} height={640} alt="Beispiel für die Datenprüfung im Monatsbericht ansehen" priority />
+            </a>
             <figcaption>
-              <strong>Azure Platform IaC</strong>
-              <span>13/13 Tests</span>
-              <span>5 Policy-Guardrails</span>
+              <strong>Monatsbericht mit Beispieldaten</strong>
+              <a href="https://operations-kpi-automation-demo.vercel.app/">Live-Demo ↗</a>
+              <span>6 Datenprüfungen · {verified["data-quality"].testTotal} Tests</span>
             </figcaption>
           </figure>
         </section>
 
         <section className="role-routes" id="einstieg" aria-labelledby="routes-title">
-          <p id="routes-title">Passender Einstieg nach Rolle</p>
+          <p id="routes-title">Was möchten Sie automatisieren?</p>
           <div className="role-route-list">
             {roleRoutes.map((route) => route.projectId ? (
               <a
@@ -355,13 +363,13 @@ export default function Home() {
               >
                 <strong>{route.title}</strong>
                 <span>{route.copy}</span>
-                <b>Projektpfad öffnen</b>
+                <b>Beispiel ansehen</b>
               </a>
             ) : (
               <a key={route.title} href={route.href}>
                 <strong>{route.title}</strong>
                 <span>{route.copy}</span>
-                <b>Projektpfad öffnen</b>
+                <b>Beispiel ansehen</b>
               </a>
             ))}
           </div>
@@ -370,7 +378,7 @@ export default function Home() {
         <section className="project-section" id="projekte" aria-labelledby="projects-title">
           <div className="section-heading">
             <div>
-              <h2 id="projects-title">Engineering-Belege zum Prüfen.</h2>
+              <h2 id="projects-title">Technische Projekte im Detail.</h2>
               <p>Jedes System führt zuerst zum Ergebnis und dann zu Code, CI, Entscheidungen und ehrlichen Betriebsgrenzen.</p>
             </div>
           </div>
@@ -403,7 +411,7 @@ export default function Home() {
             <article className="inspection" id="project-inspection" ref={inspectionRef} tabIndex={-1}>
               <div className="inspection-head">
                 <span>{active.role}</span>
-                <span>VERIFIZIERT {active.verification}</span>
+                <span>Aufnahme &amp; Evidenz · {active.verification}</span>
               </div>
               <ul className="proof-highlights" aria-label="Verifizierte Projektergebnisse">
                 {active.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
@@ -462,8 +470,8 @@ export default function Home() {
         </section>
 
         <section className="contact-section" id="kontakt" aria-labelledby="contact-title">
-          <p className="contact-kicker">Offen für Cloud, Platform und Infrastructure Automation.</p>
-          <h2 id="contact-title">Lassen Sie uns über<br />Ihr System sprechen.</h2>
+          <p className="contact-kicker">Welchen Schritt wiederholen Sie jeden Monat? Schreiben Sie mir, welche Datei Sie erhalten und welches Ergebnis Sie brauchen. Bitte senden Sie noch keine vertraulichen Daten.</p>
+          <h2 id="contact-title">Ihr Projekt<br />anfragen.</h2>
           <a className="contact-mail" href="mailto:leon.westermeir@ibmw-engineering.com">leon.westermeir@<wbr />ibmw-engineering.com <span aria-hidden="true">↗</span></a>
         </section>
       </main>
