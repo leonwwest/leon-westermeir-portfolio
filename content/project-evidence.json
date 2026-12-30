@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "verifiedAt": "2026-08-24",
   "projects": {
     "azure-platform": {
@@ -18,7 +18,11 @@
         "5 Policy-Guardrails",
         "OIDC ohne Client Secret"
       ],
-      "boundary": "Statische, subscription-freie Evidence; kein dauerhaft betriebener Azure-Stack."
+      "boundary": "Statische, subscription-freie Evidence; kein dauerhaft betriebener Azure-Stack.",
+      "repositorySnapshot": {
+        "head": "5ebfb48c777cb591d183753ccb319fbb340064c6",
+        "latestRelease": "v1.1.0"
+      }
     },
     "gitops-platform": {
       "title": "GitOps Platform Lab",
@@ -38,7 +42,11 @@
         "3 gerenderte Overlays",
         "Drift 2 → 1 · Synced / Healthy"
       ],
-      "boundary": "Lokal reproduzierbares Lab; Drift und Status stammen aus einem dokumentierten Demo-Lauf, nicht aus einem produktiven Cluster."
+      "boundary": "Lokal reproduzierbares Lab; Drift und Status stammen aus einem dokumentierten Demo-Lauf, nicht aus einem produktiven Cluster.",
+      "repositorySnapshot": {
+        "head": "fcc4a6938475731f922eef84fcd0edbd62db058a",
+        "latestRelease": "v1.3.0"
+      }
     },
     "incident-automation": {
       "title": "Incident Automation Lab",
@@ -56,7 +64,11 @@
         "SEV2 · hohe Konfidenz",
         "0 automatische Änderungen"
       ],
-      "boundary": "Reale Lab-Telemetrie mit simulierten Fehlerbildern; Restart, Scale, Rollback und Rotation bleiben freigabepflichtig."
+      "boundary": "Reale Lab-Telemetrie mit simulierten Fehlerbildern; Restart, Scale, Rollback und Rotation bleiben freigabepflichtig.",
+      "repositorySnapshot": {
+        "head": "dace6109912808f11b9c4aed189ccd3fd57841a6",
+        "latestRelease": "v1.1.0"
+      }
     },
     "m365-automation": {
       "title": "Azure & Microsoft 365 Tenant Guard",
@@ -74,7 +86,11 @@
         "11 reproduzierbare Findings",
         "Dry Run bis zur Freigabe"
       ],
-      "boundary": "Synthetische Tenant-Daten; alle 11 Remediation-Aktionen bleiben freigabepflichtig."
+      "boundary": "Synthetische Tenant-Daten; alle 11 Remediation-Aktionen bleiben freigabepflichtig.",
+      "repositorySnapshot": {
+        "head": "ff2ffda300bf7371dfb20dc0a5953bce91d3e4c8",
+        "latestRelease": "v1.2.0"
+      }
     },
     "data-quality": {
       "title": "Operations Data Quality",
@@ -91,7 +107,13 @@
         "6 Quality Checks",
         "Gate 100/100 · 52 Zeilen"
       ],
-      "boundary": "Synthetische Daten und ein reproduzierbarer Demo-Lauf; keine produktive ERP-Verbindung."
+      "boundary": "Synthetische Daten und ein reproduzierbarer Demo-Lauf; keine produktive ERP-Verbindung.",
+      "repositorySnapshot": {
+        "head": "fc73c87c68bc431abb734a5f846d768d4a248188",
+        "latestRelease": "v1.1.0"
+      }
     }
-  }
+  },
+  "repositoryVerifiedAt": "2026-12-30",
+  "verificationScope": "repository-snapshot"
 }
