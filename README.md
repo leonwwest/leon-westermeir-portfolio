@@ -1,12 +1,8 @@
-# Leon Westermeir - DevOps & Cloud Platform Portfolio
+# Leon Westermeir - IT Consulting & Automation Portfolio
 
 [![CI](https://github.com/leonwwest/leon-westermeir-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/leonwwest/leon-westermeir-portfolio/actions/workflows/ci.yml)
 
-Personal portfolio for DevOps, Cloud Platform and Infrastructure Automation roles. The fastest review path leads through Azure Infrastructure as Code, Kubernetes GitOps and Incident Automation before showing Microsoft governance automation and a privately operated Work OS.
-
-## Design direction
-
-The interface is a **Systems Evidence Board** rather than a conventional portfolio card grid. Warm paper surfaces, graphite structures and a single signal green create the visual language of a commissioning report. The hero and project console use real execution captures from the linked repositories; no generated decorative imagery is used.
+The homepage introduces Excel reporting, Microsoft 365 automation and cloud infrastructure consulting. A monthly reporting example links to the Data Quality project. The project viewer includes recordings, source repositories and CI results.
 
 The product brief is in [`PRODUCT.md`](./PRODUCT.md). Research artifacts and the persisted design system are kept alongside the code for traceability.
 
@@ -35,12 +31,19 @@ Project releases, suite counts, CI runs and evidence boundaries live in
 [`content/project-evidence.json`](./content/project-evidence.json). The website and public CV read
 that same checked-in source so recruiter-facing numbers cannot drift independently.
 
+Execution evidence keeps its original `verifiedAt`, commit and successful CI run.
+The separately dated `repositoryVerifiedAt` snapshot records current main commits and latest
+releases. A fresh repository comparison does not relabel an old recording or test suite as a new
+runtime verification. The Azure recording's 17 scan checks are distinct from its five Terraform
+policy tests and eight Python contract tests.
+
 Every push to `main` and every pull request runs a clean install, lint, the Next.js production build and the rendered-route test suite in GitHub Actions.
 
 `npm run audit:site` builds the Sites/Vinext output, starts it locally and gates the homepage,
-working-method page and Data Quality detail page with Axe plus Lighthouse. `npm run
-verify:evidence -- --remote` compares the checked-in release and commit snapshot with the public
-GitHub repositories; a scheduled workflow runs that check every Monday.
+working-method page and Data Quality detail page with Axe at 320, 390, 768 and 1440 pixels plus Lighthouse. Each width is checked for horizontal overflow and navigation targets of at least 44 × 44 pixels. `npm run
+verify:evidence -- --remote` compares the repository snapshots with the public GitHub repositories
+and checks that each recorded CI run passed for its original evidence commit; a scheduled workflow
+runs that check every Monday.
 
 ## Public surface
 

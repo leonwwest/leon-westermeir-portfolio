@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { access } from "node:fs/promises";
+import { access, mkdir } from "node:fs/promises";
 import { AxePuppeteer } from "@axe-core/puppeteer";
 import puppeteer from "puppeteer-core";
 
@@ -68,6 +68,7 @@ async function stopServer() {
 }
 
 async function runAxe(executablePath) {
+  await mkdir(new URL("../.audit/", import.meta.url), { recursive: true });
   const browser = await puppeteer.launch({
     executablePath,
     headless: true,
@@ -77,16 +78,32 @@ async function runAxe(executablePath) {
     for (const route of routes) {
       const page = await browser.newPage();
       await page.goto(`${rootUrl}${route}`, { waitUntil: "networkidle0" });
-      const results = await new AxePuppeteer(page)
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze();
-      if (results.violations.length > 0) {
-        const summary = results.violations
-          .map((violation) => `${violation.id}: ${violation.nodes.length} node(s)`)
-          .join(", ");
-        throw new Error(`${route} Axe violations: ${summary}`);
+      for (const width of [1440, 768, 390, 320]) {
+        await page.setViewport({ width, height: 900 });
+        const layout = await page.evaluate(() => ({
+          viewport: innerWidth,
+          pageWidth: document.documentElement.scrollWidth,
+          navigation: [...document.querySelectorAll(".site-header nav a")].map((link) => {
+            const rect = link.getBoundingClientRect();
+            return { label: link.textContent, width: rect.width, height: rect.height };
+          }),
+        }));
+        if (layout.pageWidth > layout.viewport + 1) throw new Error(`${route} overflows at ${width}px`);
+        if (layout.navigation.length !== 3 || layout.navigation.some((link) => link.height < 44 || link.width < 44)) {
+          throw new Error(`${route} navigation is hidden or too small at ${width}px`);
+        }
+        const results = await new AxePuppeteer(page)
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze();
+        if (results.violations.length > 0) {
+          const summary = results.violations.map((violation) => `${violation.id}: ${violation.nodes.length} node(s)`).join(", ");
+          throw new Error(`${route} ${width}px Axe violations: ${summary}`);
+        }
+        console.log(`${rootUrl}${route} width=${width} axe=0 overflow=0 navigation=3`);
+        if (route === "/" && width !== 768) {
+          await page.screenshot({ path: new URL(`../.audit/home-${width}.jpg`, import.meta.url).pathname, type: "jpeg", quality: 85 });
+        }
       }
-      console.log(`${rootUrl}${route} axe=0`);
       await page.close();
     }
   } finally {

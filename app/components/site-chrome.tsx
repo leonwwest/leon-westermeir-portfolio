@@ -1,6 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import projectEvidence from "@/content/project-evidence.json";
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${value}T00:00:00Z`));
+}
 
 export function Wordmark() {
   return (
@@ -28,7 +38,10 @@ export function SiteFooter() {
   return (
     <footer>
       <Wordmark />
-      <p>Gebaut mit realen Projektdaten. Zuletzt geprüft: August 2026.</p>
+      <p>
+        Projektbelege vom {formatDate(projectEvidence.verifiedAt)}.
+        {" "}Repositories abgeglichen am {formatDate(projectEvidence.repositoryVerifiedAt)}.
+      </p>
       <nav aria-label="Rechtliches und Profile">
         <Link href="/impressum">Impressum</Link>
         <Link href="/datenschutz">Datenschutz</Link>
