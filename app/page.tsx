@@ -169,6 +169,7 @@ function EvidenceVideo({ src, poster, label }: { src: string; poster: string; la
   const videoRef = useRef<HTMLVideoElement>(null);
   const playbackIntentRef = useRef<"auto" | "paused" | "playing">("auto");
   const inViewRef = useRef(false);
+  const [showPoster, setShowPoster] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
 
@@ -202,6 +203,7 @@ function EvidenceVideo({ src, poster, label }: { src: string; poster: string; la
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (entry.isIntersecting) setShowPoster(true);
         inViewRef.current = entry.isIntersecting && entry.intersectionRatio >= 0.15;
         void syncPlayback();
       },
@@ -244,12 +246,12 @@ function EvidenceVideo({ src, poster, label }: { src: string; poster: string; la
         ref={videoRef}
         className="motion-demo"
         src={src}
-        poster={playing ? undefined : poster}
+        poster={showPoster && !playing ? poster : undefined}
         aria-label={label}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         onPlay={() => {
           setPlaybackError(false);
           setPlaying(true);

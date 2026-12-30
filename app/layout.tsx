@@ -12,6 +12,7 @@ const fragmentMono = Fragment_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: "400",
+  preload: false,
   display: "swap",
 });
 
